@@ -42,7 +42,7 @@ class AeonGridRow
         "type" => "string",
       },
       {
-        "title" => "Series",
+        "title" => "ItemSeries",
         "request_field" => "series_title",
         "width" => 100,
         "type" => "string",
@@ -110,6 +110,29 @@ class AeonGridRow
       .map{|k, v| [k, v.to_s]}
       .to_h
       .to_json
+  end
+
+  def build_series_title(json)
+    return '' if json.nil?
+
+    prefix = []
+
+    if json['_resolved']
+      prefix = ['_resolved']
+    end
+
+    display_string = json.dig(*prefix, 'display_string') || ''
+
+    return '' if display_string.to_s.strip.empty?
+
+    # identifier for top containers, component_id for AOs
+    identifier = json.dig(*prefix, 'identifier') || json.dig(*prefix, 'component_id') || ''
+
+    if identifier.length > 0
+      "Series #{identifier}. #{display_string}"
+    else
+      "Series #{display_string}"
+    end
   end
 
 end

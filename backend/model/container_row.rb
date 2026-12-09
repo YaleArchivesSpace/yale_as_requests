@@ -8,7 +8,7 @@ class ContainerRow < AeonGridRow
     set('item_type', 'Container')
     set('repo_code', top_container_json.dig('repository', '_resolved', 'repo_code'))
     set('collection_title', ASUtils.wrap(top_container_json.dig('collection')).map{|c| c['display_string']}.join('; '))
-    set('series_title', ASUtils.wrap(top_container_json.dig('series')).map{|s| s['display_string']}.join('; '))
+    set('series_title', ASUtils.wrap(top_container_json.dig('series')).map{|s| build_series_title(s)}.reject(&:empty?).join('; '))
     set('call_number', @request.dig('CallNumber'))
     set('container_title', top_container_json.dig('display_string'))
     set('container_barcode', top_container_json.dig('barcode'))

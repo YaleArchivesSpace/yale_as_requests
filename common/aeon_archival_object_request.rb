@@ -62,24 +62,31 @@ class AeonArchivalObjectRequest
 
     out['restrictions_apply'] = json['restrictions_apply']
 
-    out['RootRecordURI'] = json['resource']['ref']
+    # formerly: out['RootRecordURI'] = json['resource']['ref']
+    out['ItemInfo14'] = json['resource']['ref']
 
     creator = json['linked_agents'].find{|a| a['role'] == 'creator'}
 
     out['ItemAuthor'] = creator['_resolved']['title'] if creator
     out['ItemInfo5'] = AeonRequest.access_restrictions_content(json['notes'])
 
-    out['ItemInfo6'] = json['notes'].select {|n| n['type'] == 'userestrict'}
-      .map {|n| n['subnotes'].map {|s| s['content']}.join(' ')}
-      .join(' ')
+    # formerly: out['ExtentPhysicalDescription'] =
+    out['ItemInfo7'] = json['extents'].select {|e| !e.has_key?('_inherited')}
+                         .map {|e| "#{e['number']} #{e['extent_type']}"}.join('; ')
 
-    out['ExtentPhysicalDescription'] = json['extents'].select {|e| !e.has_key?('_inherited')}
-      .map {|e| "#{e['number']} #{e['extent_type']}"}.join('; ')
+    # out['ItemInfo6'] = json['notes'].select {|n| n['type'] == 'userestrict'}
+    #   .map {|n| n['subnotes'].map {|s| s['content']}.join(' ')}
+    #   .join(' ')
 
-    out['ItemInfo6'] = AeonRequest.local_access_restrictions(json['notes'])
+    # Content of userestrict notes
+    out['ItemInfo6'] = AeonRequest.use_restrictions_content(json['notes'])
+
+    # Local access restriction enum codes
+    out['ItemInfo8'] = AeonRequest.local_access_restrictions(json['notes'])
 
     unless (digital_objects = opts.fetch(:resolved_digital_objects, json['instances'].map{|instance| instance.dig('digital_object', '_resolved')}.compact)).empty?
-      out['DigitalObjectID'] = digital_objects.map{|do_json| "#{JSONModel(:digital_object).id_for(do_json.fetch('uri'))} (#{do_json.fetch('publish') ? 'P' : 'U'})"}.uniq.join('; ')
+      # formerly: out['DigitalObjectID'] =
+      out['ItemInfo9'] = digital_objects.map{|do_json| "#{JSONModel(:digital_object).id_for(do_json.fetch('uri'))} (#{do_json.fetch('publish') ? 'P' : 'U'})"}.uniq.join('; ')
     end
 
     out['component_id'] = json['component_id']
