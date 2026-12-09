@@ -41,8 +41,9 @@ class AeonAccessionMapper < AeonRecordMapper
         mappings['ItemInfo6'] = json['use_restrictions_note']
 
         # Extents
-        mappings['ExtentPhysicalDescription'] = json['extents'].select {|e| !e.has_key?('_inherited')}
-                                             .map {|e| "#{e['number']} #{e['extent_type']}"}.join('; ')
+        # formerly: mappings['ExtentPhysicalDescription'] =
+        mappings['ItemInfo7'] = json['extents'].select {|e| !e.has_key?('_inherited')}
+                                  .map {|e| "#{e['number']} #{e['extent_type']}"}.join('; ')
 
         # ItemAuthor (creators)
         # first agent, role='creator'

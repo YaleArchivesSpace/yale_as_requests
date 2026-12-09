@@ -123,7 +123,10 @@ class AeonRequest
     request['ItemInfo1'] = json['restricted'] ? 'Y' : 'N'
 
     request['ItemVolume'] = json['display_string'][0, (json['display_string'].index(':') || json['display_string'].length)]
-    request['TopContainerURI'] = json['uri']
+
+    # formerly: request['TopContainerURI'] = json['uri']
+    request['ItemInfo10'] = json['uri']
+
     request["Transaction.CustomFields.ItemSeries"] = json['series'].map{|s| s['level_display_string'] + ' ' + s['identifier'] + '. ' + s['display_string']}.join('; ')
 
     if (loc = json['container_locations'].find{|cl| cl['status'] == 'current'})
@@ -133,7 +136,8 @@ class AeonRequest
       end
 
       # Location URI
-      request["LocationURI"] = loc['ref']
+      # formerly: request["LocationURI"] = loc['ref']
+      request["ItemInfo11"] = loc['ref']
     else
       # added this so that we don't wind up with the default Aeon mapping here, which maps the top container long display name to the location.
       request['instance_top_container_long_display_string'] = nil
@@ -210,6 +214,11 @@ class AeonRequest
          .join('; ')
   end
 
+  def self.use_restrictions_content(notes)
+    notes.select {|n| n['type'] == 'userestrict'}
+      .map {|n| n['subnotes'].map {|s| s['content']}.join(' ')}
+      .join('; ')
+  end
 
   # nicked verbatim from the pui
   def self.strip_mixed_content(in_text)
